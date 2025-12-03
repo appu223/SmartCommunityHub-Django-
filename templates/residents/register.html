@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- Custom CSS for this page -->
+<style>
+    /* 1. Full Screen Background with Overlay */
+    .register-section {
+        min-height: 100vh;
+        background: url('https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') no-repeat center center/cover;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        padding: 40px 0;
+    }
+    
+    /* Dark Overlay to make text pop */
+    .register-section::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: linear-gradient(135deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.3) 100%);
+        z-index: 1;
+    }
+
+    /* 2. Glassmorphism Card */
+    .glass-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        overflow: hidden;
+        position: relative;
+        z-index: 2;
+        max-width: 900px;
+        width: 100%;
+        margin: 0 20px;
+    }
+
+    /* 3. Left Side Decoration */
+    .brand-side {
+        background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+        color: white;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 40px;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    /* Decorative Circles */
+    .circle-deco {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.1);
+    }
+    .c1 { width: 150px; height: 150px; top: -30px; left: -30px; }
+    .c2 { width: 100px; height: 100px; bottom: 20px; right: 20px; }
+
+    /* 4. Form Styling */
+    .form-side {
+        padding: 50px;
+    }
+    
+    /* Floating Labels Styling overrides */
+    .form-floating > .form-control:focus ~ label,
+    .form-floating > .form-control:not(:placeholder-shown) ~ label {
+        color: #0d6efd;
+        font-weight: 600;
+    }
+    .form-control {
+        border-radius: 10px;
+        border: 1px solid #e0e0e0;
+        padding-right: 40px; /* Space for eye icon */
+    }
+    .form-control:focus {
+        box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.1);
+        border-color: #0d6efd;
+    }
+
+    /* Password Eye Icon */
+    .password-toggle {
+        position: absolute;
+        top: 50%;
+        right: 15px;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #6c757d;
+        z-index: 5;
+    }
+    .password-toggle:hover {
+        color: #0d6efd;
+    }
+
+    /* Animation */
+    .slide-up {
+        animation: slideUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(40px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<div class="register-section">
+    <div class="glass-card slide-up">
+        <div class="row g-0">
+            
+            <!-- Left Side: Branding -->
+            <div class="col-lg-5 brand-side text-center d-none d-lg-flex">
+                <div class="circle-deco c1"></div>
+                <div class="circle-deco c2"></div>
+                
+                <i class="fas fa-building fa-4x mb-4 text-white opacity-75"></i>
+                <h2 class="fw-bold mb-3">Welcome Home</h2>
+                <p class="opacity-75 lead">
+                    Join your smart neighborhood today. Manage events, complaints, and more effortlessly.
+                </p>
+                <div class="mt-5">
+                    <small class="text-white-50">Already a member?</small><br>
+                    <a href="{% url 'login' %}" class="btn btn-outline-light rounded-pill px-4 mt-2">Sign In</a>
+                </div>
+            </div>
+
+            <!-- Right Side: Registration Form -->
+            <div class="col-lg-7 form-side bg-white">
+                <div class="text-center mb-4">
+                    <h3 class="fw-bold text-dark">Create Account</h3>
+                    <p class="text-muted small">Fill in your details to get started</p>
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    <!-- Username with Floating Label -->
+                    <div class="form-floating mb-3">
+                        <input type="text" name="username" class="form-control" id="id_username" placeholder="Username" required>
+                        <label for="id_username"><i class="fas fa-user me-2"></i>Username</label>
+                        {% if form.username.errors %}
+                            <div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Email with Floating Label -->
+                    <div class="form-floating mb-3">
+                        <input type="email" name="email" class="form-control" id="id_email" placeholder="name@example.com" required>
+                        <label for="id_email"><i class="fas fa-envelope me-2"></i>Email Address</label>
+                        {% if form.email.errors %}
+                            <div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Password 1 -->
+                    <div class="form-floating mb-3 position-relative">
+                        <input type="password" name="password1" class="form-control password-field" id="id_password1" placeholder="Password" required>
+                        <label for="id_password1"><i class="fas fa-lock me-2"></i>Password</label>
+                        <!-- Eye Icon -->
+                        <i class="fas fa-eye password-toggle" onclick="togglePassword('id_password1', this)"></i>
+                        <small class="text-muted" style="font-size: 0.75rem;">At least 8 characters, mixed case & numbers recommended.</small>
+                    </div>
+
+                    <!-- Password 2 -->
+                    <div class="form-floating mb-4 position-relative">
+                        <input type="password" name="password2" class="form-control password-field" id="id_password2" placeholder="Confirm Password" required>
+                        <label for="id_password2"><i class="fas fa-lock me-2"></i>Confirm Password</label>
+                        <!-- Eye Icon -->
+                        <i class="fas fa-eye password-toggle" onclick="togglePassword('id_password2', this)"></i>
+                    </div>
+
+                    <!-- Terms Checkbox (Visual only) -->
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" value="" id="flexCheckDefault" required>
+                        <label class="form-check-label text-muted small" for="flexCheckDefault">
+                            I agree to the <a href="#" class="text-decoration-none">Terms of Service</a> & <a href="#" class="text-decoration-none">Privacy Policy</a>
+                        </label>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill fw-bold shadow-sm hover-scale">
+                        Sign Up <i class="fas fa-arrow-right ms-2"></i>
+                    </button>
+
+                    <!-- Mobile Login Link (Visible only on small screens) -->
+                    <div class="text-center mt-4 d-lg-none">
+                        <small class="text-muted">Already have an account? <a href="{% url 'login' %}" class="fw-bold text-decoration-none">Log In</a></small>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Password Visibility Script -->
+<script>
+    function togglePassword(fieldId, icon) {
+        const input = document.getElementById(fieldId);
+        if (input.type === "password") {
+            input.type = "text";
+            icon.classList.remove("fa-eye");
+            icon.classList.add("fa-eye-slash");
+        } else {
+            input.type = "password";
+            icon.classList.remove("fa-eye-slash");
+            icon.classList.add("fa-eye");
+        }
+    }
+</script>
+
+{% endblock %}

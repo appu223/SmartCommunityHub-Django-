@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    /* 1. Header Styling */
+    .event-header-icon {
+        width: 70px;
+        height: 70px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        box-shadow: 0 10px 20px rgba(118, 75, 162, 0.3);
+        margin: 0 auto 20px auto;
+    }
+
+    /* 2. Card Styling */
+    .form-card {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+        overflow: hidden;
+    }
+
+    /* 3. Input Styling */
+    .input-group-text {
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-right: none;
+        color: #6c757d;
+    }
+    .form-control {
+        border-left: none;
+        padding: 12px 15px;
+    }
+    .form-control:focus {
+        border-color: #dee2e6;
+        box-shadow: none;
+        border-left: 1px solid #dee2e6; /* Restore border on focus if preferred, or keep invisible */
+    }
+    /* Highlight icon when input is focused */
+    .input-group:focus-within .input-group-text {
+        border-color: #764ba2;
+        color: #764ba2;
+        background-color: #fff;
+    }
+    .input-group:focus-within .form-control {
+        border-color: #764ba2;
+    }
+
+    /* 4. Tips Card */
+    .tips-card {
+        background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+        border: none;
+        border-radius: 20px;
+    }
+</style>
+
+<div class="container py-4">
+    
+    <!-- Page Header -->
+    <div class="text-center mb-5" data-aos="fade-down">
+        <div class="event-header-icon">
+            <i class="fas fa-glass-cheers"></i>
+        </div>
+        <h2 class="fw-bold">Host an Event</h2>
+        <p class="text-muted">Gather the community for a celebration, meeting, or activity.</p>
+    </div>
+
+    <div class="row g-4">
+        
+        <!-- LEFT COLUMN: Form -->
+        <div class="col-lg-8" data-aos="fade-right">
+            <div class="card form-card bg-white">
+                <div class="card-body p-5">
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <!-- Title -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-uppercase small text-muted">Event Title</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-heading"></i></span>
+                                {{ form.title }}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Date -->
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold text-uppercase small text-muted">Date & Time</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                                    {{ form.event_date }}
+                                </div>
+                                <div class="form-text small">Format: YYYY-MM-DD HH:MM</div>
+                            </div>
+
+                            <!-- Location -->
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold text-uppercase small text-muted">Location / Venue</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-map-marker-alt"></i></span>
+                                    {{ form.location }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-uppercase small text-muted">Details & Agenda</label>
+                            {{ form.description }}
+                            <div class="form-text">Describe what the event is about and who should attend.</div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex justify-content-between align-items-center mt-5">
+                            <a href="{% url 'event_list' %}" class="text-decoration-none text-muted fw-bold">
+                                <i class="fas fa-arrow-left me-1"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary px-5 py-3 rounded-pill fw-bold shadow-lg hover-scale" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border:none;">
+                                Create Event <i class="fas fa-paper-plane ms-2"></i>
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Guidelines -->
+        <div class="col-lg-4" data-aos="fade-left">
+            <div class="card tips-card shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-4 text-dark"><i class="fas fa-lightbulb text-warning me-2"></i> Hosting Tips</h5>
+                    
+                    <ul class="list-unstyled">
+                        <li class="mb-3 d-flex">
+                            <i class="fas fa-check-circle text-success mt-1 me-3"></i>
+                            <div class="text-muted small">
+                                <strong>Be Specific:</strong> Mention the exact venue (e.g., "Clubhouse Hall B" instead of just "Clubhouse").
+                            </div>
+                        </li>
+                        <li class="mb-3 d-flex">
+                            <i class="fas fa-check-circle text-success mt-1 me-3"></i>
+                            <div class="text-muted small">
+                                <strong>Advance Notice:</strong> Post events at least 3 days in advance to get better attendance.
+                            </div>
+                        </li>
+                        <li class="mb-3 d-flex">
+                            <i class="fas fa-check-circle text-success mt-1 me-3"></i>
+                            <div class="text-muted small">
+                                <strong>Contact Info:</strong> Add your phone number in the description if RSVPs are required.
+                            </div>
+                        </li>
+                    </ul>
+
+                    <hr class="my-4">
+
+                    <div class="alert alert-info border-0 rounded-3 small">
+                        <i class="fas fa-info-circle me-1"></i> 
+                        Events are subject to admin approval if they involve common areas.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- JavaScript to enforce styling -->
+<script>
+    // Ensure all inputs have the form-control class and remove default borders if needed
+    document.querySelectorAll('input, textarea, select').forEach(el => {
+        el.classList.add('form-control');
+        el.style.borderRadius = '0 8px 8px 0'; // Round only right side to attach to icon
+    });
+</script>
+
+{% endblock %}

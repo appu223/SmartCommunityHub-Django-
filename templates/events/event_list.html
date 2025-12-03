@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- Custom CSS for Events Page -->
+<style>
+    /* 1. Hero Section */
+    .events-hero {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 20px;
+        padding: 60px 30px;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 50px;
+    }
+    
+    .hero-shape {
+        position: absolute;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+    }
+    .s1 { width: 200px; height: 200px; top: -50px; right: -50px; }
+    .s2 { width: 100px; height: 100px; bottom: 20px; left: 20px; }
+
+    /* 2. Event Card Styling */
+    .event-card {
+        border: none;
+        border-radius: 15px;
+        background: #fff;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+        overflow: hidden;
+        position: relative;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+    .event-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(118, 75, 162, 0.2);
+    }
+
+    /* 3. The Date Box (The "Calendar" look) */
+    .date-box {
+        background: #f8f9fa;
+        color: #333;
+        padding: 15px;
+        text-align: center;
+        border-right: 1px solid #eee;
+        min-width: 90px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    .date-day {
+        font-size: 2rem;
+        font-weight: 800;
+        line-height: 1;
+        color: #764ba2;
+    }
+    .date-month {
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        color: #6c757d;
+    }
+
+    /* 4. Content Area */
+    .card-content {
+        padding: 20px;
+        flex-grow: 1;
+    }
+    
+    .event-time {
+        font-size: 0.85rem;
+        color: #764ba2;
+        font-weight: 600;
+        margin-bottom: 5px;
+        display: block;
+    }
+
+    .organizer-badge {
+        background-color: #f1f5f9;
+        color: #475569;
+        font-size: 0.75rem;
+        padding: 4px 10px;
+        border-radius: 20px;
+        display: inline-block;
+        margin-top: 15px;
+    }
+</style>
+
+<!-- ==========================
+     1. HERO HEADER
+========================== -->
+<div class="events-hero d-flex align-items-center justify-content-between shadow-lg" data-aos="fade-down">
+    <div class="hero-shape s1"></div>
+    <div class="hero-shape s2"></div>
+    
+    <div class="z-1">
+        <h1 class="fw-bold display-5 mb-2">📅 Community Calendar</h1>
+        <p class="mb-0 opacity-75 lead">Discover what's happening in your neighborhood.</p>
+    </div>
+    
+    <div class="z-1 d-none d-md-block">
+        <a href="{% url 'event_create' %}" class="btn btn-light text-primary fw-bold rounded-pill px-4 py-2 shadow-sm hover-scale">
+            <i class="fas fa-plus-circle me-2"></i> Host Event
+        </a>
+    </div>
+</div>
+
+<!-- Mobile-only Create Button (visible on small screens) -->
+<div class="d-md-none mb-4">
+    <a href="{% url 'event_create' %}" class="btn btn-primary w-100 rounded-pill py-3 fw-bold shadow">
+        <i class="fas fa-plus-circle me-2"></i> Host an Event
+    </a>
+</div>
+
+<!-- ==========================
+     2. EVENTS GRID
+========================== -->
+<div class="row g-4 mb-5">
+    {% for event in events %}
+    <div class="col-lg-6" data-aos="fade-up" data-aos-delay="{{ forloop.counter }}00">
+        <div class="event-card d-flex flex-row">
+            
+            <!-- Left: Date Box -->
+            <div class="date-box">
+                <span class="date-month">{{ event.event_date|date:"M" }}</span>
+                <span class="date-day">{{ event.event_date|date:"d" }}</span>
+                <span class="small text-muted mt-1">{{ event.event_date|date:"Y" }}</span>
+            </div>
+
+            <!-- Right: Details -->
+            <div class="card-content d-flex flex-column justify-content-between">
+                <div>
+                    <!-- Time & Location -->
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="event-time">
+                            <i class="far fa-clock me-1"></i> {{ event.event_date|date:"h:i A" }}
+                        </span>
+                        {% if event.event_date|date:"Y-m-d" == now|date:"Y-m-d" %}
+                            <span class="badge bg-danger">Today!</span>
+                        {% endif %}
+                    </div>
+
+                    <h4 class="card-title fw-bold text-dark mb-2">{{ event.title }}</h4>
+                    <p class="text-muted small mb-2 line-clamp-2">
+                        {{ event.description|truncatewords:20 }}
+                    </p>
+                    
+                    <div class="text-secondary small fw-bold">
+                        <i class="fas fa-map-marker-alt text-danger me-2"></i> {{ event.location }}
+                    </div>
+                </div>
+
+                <!-- Footer: Organizer -->
+                <div class="d-flex justify-content-between align-items-center border-top pt-3 mt-3">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-2 small fw-bold" style="width: 25px; height: 25px;">
+                            {{ event.created_by.username|first|upper }}
+                        </div>
+                        <small class="text-muted">Host: <strong>{{ event.created_by.username }}</strong></small>
+                    </div>
+                    
+                    <!-- Optional: Add to Calendar or RSVP button placeholder -->
+                    <a href="{% url 'event_detail' event.pk %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+    View Details
+</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    
+    <!-- Empty State -->
+    <div class="col-12 text-center py-5">
+        <div class="p-5 bg-light rounded-4 border border-dashed">
+            <i class="fas fa-calendar-times fa-4x text-muted mb-3 opacity-50"></i>
+            <h3 class="fw-bold text-muted">No Upcoming Events</h3>
+            <p class="text-muted">It's quiet around here. Why not plan a gathering?</p>
+            <a href="{% url 'event_create' %}" class="btn btn-primary rounded-pill mt-3">
+                Plan First Event
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

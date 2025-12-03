@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    
+    <!-- Page Header -->
+    <div class="text-center mb-5" data-aos="fade-down">
+        <h2 class="fw-bold display-6">🛍️ Create a Listing</h2>
+        <p class="text-muted">Turn your unused items into cash. Reach your neighbors instantly.</p>
+    </div>
+
+    <div class="row g-5">
+        
+        <!-- LEFT COLUMN: The Form -->
+        <div class="col-lg-8" data-aos="fade-right">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-body p-5">
+                    <h4 class="card-title fw-bold mb-4 text-primary">Item Details</h4>
+                    
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <!-- Item Name -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted small text-uppercase">What are you selling?</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="fas fa-tag text-muted"></i></span>
+                                {{ form.item_name }} 
+                                <!-- Note: Ensure widgets in forms.py have class='form-control' -->
+                            </div>
+                        </div>
+
+                        <!-- Row: Category & Price -->
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold text-muted small text-uppercase">Category</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0"><i class="fas fa-list text-muted"></i></span>
+                                    {{ form.category }}
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold text-muted small text-uppercase">Price (₹)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0">₹</span>
+                                    {{ form.price }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Description</label>
+                            {{ form.description }}
+                            <div class="form-text">Include brand, condition (New/Used), and age of the item.</div>
+                        </div>
+
+                        <!-- Image Upload -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Upload Photo</label>
+                            <div class="p-3 bg-light border border-dashed rounded text-center">
+                                <i class="fas fa-cloud-upload-alt fa-2x text-secondary mb-2"></i>
+                                <p class="mb-2 small text-muted">Click below to choose an image</p>
+                                {{ form.item_image }}
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <a href="{% url 'classified_list' %}" class="btn btn-light px-4 rounded-pill">Cancel</a>
+                            <button type="submit" class="btn btn-success px-5 rounded-pill shadow-sm fw-bold">
+                                <i class="fas fa-check-circle me-2"></i> Post Ad
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Info & Tips -->
+        <div class="col-lg-4" data-aos="fade-left">
+            
+            <!-- Tip Card 1 -->
+            <div class="card border-0 shadow-sm bg-primary text-white mb-4 rounded-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold"><i class="fas fa-lightbulb me-2"></i> Seller Tips</h5>
+                    <ul class="list-unstyled mt-3 small" style="line-height: 1.8;">
+                        <li class="mb-2"><i class="fas fa-check opacity-50 me-2"></i> <strong>Photos matter:</strong> Ads with images get 5x more views.</li>
+                        <li class="mb-2"><i class="fas fa-check opacity-50 me-2"></i> <strong>Fair pricing:</strong> Check similar items to price yours competitively.</li>
+                        <li><i class="fas fa-check opacity-50 me-2"></i> <strong>Be honest:</strong> Mention scratches or defects to build trust.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Tip Card 2 -->
+            <div class="card border-0 shadow-sm bg-white rounded-4">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold text-dark mb-3">Safety Guidelines</h6>
+                    <div class="d-flex mb-3">
+                        <i class="fas fa-shield-alt text-success fs-4 me-3"></i>
+                        <p class="small text-muted mb-0">Transactions are done personally. We do not process payments online.</p>
+                    </div>
+                    <div class="d-flex">
+                        <i class="fas fa-user-check text-info fs-4 me-3"></i>
+                        <p class="small text-muted mb-0">Meet in public community areas (like the Clubhouse) for exchanges.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Custom CSS for this page only -->
+<style>
+    /* Makes the file input look cleaner inside the dashed box */
+    input[type="file"] {
+        max-width: 100%;
+        font-size: 0.9rem;
+    }
+    .border-dashed {
+        border-style: dashed !important;
+        border-color: #cbd5e1 !important;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: #198754;
+        box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.25);
+    }
+</style>
+{% endblock %}

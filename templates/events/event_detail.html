@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    /* 1. Header Banner */
+    .detail-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 60px 0 100px 0; /* Extra bottom padding for overlap */
+        color: white;
+        margin-bottom: -50px; /* Pull content up */
+        border-radius: 0 0 50% 50% / 20px;
+    }
+
+    /* 2. Main Content Card */
+    .detail-card {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        overflow: hidden;
+        background: white;
+    }
+
+    /* 3. Date Badge */
+    .big-date {
+        text-align: center;
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 15px;
+        border: 1px solid #e9ecef;
+    }
+    .big-day { font-size: 2.5rem; font-weight: 800; color: #764ba2; line-height: 1; }
+    .big-month { text-transform: uppercase; font-weight: 700; letter-spacing: 1px; color: #6c757d; }
+
+    /* 4. Organizer Section */
+    .organizer-box {
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 20px;
+        border-left: 5px solid #764ba2;
+    }
+    .organizer-avatar {
+        width: 50px; height: 50px;
+        background: #764ba2;
+        color: white;
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: bold; font-size: 1.2rem;
+    }
+</style>
+
+<!-- Header Section -->
+<div class="detail-header text-center">
+    <div class="container">
+        <h1 class="fw-bold display-5">{{ event.title }}</h1>
+        <p class="opacity-75 lead"><i class="fas fa-map-marker-alt me-2"></i> {{ event.location }}</p>
+    </div>
+</div>
+
+<!-- Content Section -->
+<div class="container mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card detail-card p-4 p-md-5">
+                
+                <div class="row g-5">
+                    <!-- LEFT: Event Info -->
+                    <div class="col-md-8">
+                        <h4 class="fw-bold mb-3 text-dark">Event Details</h4>
+                        <p class="text-muted" style="line-height: 1.8; font-size: 1.1rem;">
+                            {{ event.description|linebreaks }}
+                        </p>
+
+                        <hr class="my-4 opacity-10">
+
+                        <h5 class="fw-bold mb-3"><i class="fas fa-info-circle text-primary me-2"></i> Highlights</h5>
+                        <ul class="list-unstyled text-muted">
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Community Gathering</li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Open for all residents</li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Please arrive 10 mins early</li>
+                        </ul>
+                    </div>
+
+                    <!-- RIGHT: Sidebar (Date & Organizer) -->
+                    <div class="col-md-4">
+                        
+                        <!-- Date Box -->
+                        <div class="big-date mb-4 shadow-sm">
+                            <div class="big-month">{{ event.event_date|date:"F" }}</div>
+                            <div class="big-day">{{ event.event_date|date:"d" }}</div>
+                            <div class="text-muted mt-1">{{ event.event_date|date:"l, Y" }}</div>
+                            <div class="badge bg-primary mt-2">
+                                <i class="far fa-clock"></i> {{ event.event_date|date:"h:i A" }}
+                            </div>
+                        </div>
+
+                        <!-- Organizer Box (Who Published It) -->
+                        <h6 class="fw-bold text-uppercase text-muted small mb-3">Hosted By</h6>
+                        <div class="organizer-box d-flex align-items-center mb-4">
+                            <!-- Avatar Logic -->
+                            {% if event.created_by.profile.profile_pic %}
+                                <img src="{{ event.created_by.profile.profile_pic.url }}" class="organizer-avatar object-fit-cover">
+                            {% else %}
+                                <div class="organizer-avatar shadow-sm">
+                                    {{ event.created_by.username|first|upper }}
+                                </div>
+                            {% endif %}
+                            
+                            <div class="ms-3">
+                                <h6 class="fw-bold text-dark mb-0">{{ event.created_by.username }}</h6>
+                                <small class="text-muted">Resident / Admin</small>
+                                <!-- Optional: Show Block number if available -->
+                                {% if event.created_by.profile.block_no %}
+                                    <div class="small text-primary">
+                                        {{ event.created_by.profile.block_no }} - {{ event.created_by.profile.flat_no }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-success rounded-pill fw-bold shadow-sm">
+                                <i class="fas fa-check-circle me-2"></i> I'm Attending
+                            </button>
+                            <a href="{% url 'event_list' %}" class="btn btn-outline-secondary rounded-pill">
+                                Back to Calendar
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

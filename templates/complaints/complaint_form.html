@@ -1,0 +1,316 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- Custom CSS for Complaint Page -->
+<style>
+    /* 1. Header Styling (Red Gradient for Alerts) */
+    .complaint-header-icon {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        box-shadow: 0 10px 25px rgba(255, 75, 43, 0.4);
+        margin: 0 auto 25px auto;
+        position: relative;
+        z-index: 1;
+    }
+    .complaint-header-icon::after {
+        content: '';
+        position: absolute;
+        width: 100%; height: 100%;
+        border-radius: 50%;
+        background: inherit;
+        filter: blur(15px);
+        opacity: 0.5;
+        z-index: -1;
+    }
+
+    /* 2. Card Styling */
+    .form-card {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        overflow: hidden;
+    }
+
+    /* 3. Input Styling */
+    .input-group-text {
+        background-color: #fff5f5;
+        border: 1px solid #ffe3e3;
+        border-right: none;
+        color: #ff4b2b;
+    }
+    .form-control, .form-select {
+        border: 1px solid #ffe3e3;
+        border-left: none;
+        padding: 12px 15px;
+        background-color: #fffafa;
+        transition: all 0.3s;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: #ff4b2b;
+        box-shadow: 0 0 0 4px rgba(255, 75, 43, 0.1);
+        background-color: #fff;
+    }
+    
+    /* 4. Custom File Upload Area */
+    .upload-zone {
+        border: 2px dashed #ffccc7;
+        background-color: #fff5f5;
+        border-radius: 15px;
+        padding: 40px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        position: relative;
+    }
+    .upload-zone:hover {
+        background-color: #ffe6e6;
+        border-color: #ff4b2b;
+        transform: translateY(-2px);
+    }
+    .preview-img {
+        max-width: 100%;
+        max-height: 250px;
+        border-radius: 12px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        display: none;
+        margin: 0 auto;
+        object-fit: cover;
+    }
+
+    /* 5. Sidebar Info */
+    .info-card {
+        background: #212529;
+        color: white;
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 25px;
+        position: relative;
+        overflow: hidden;
+    }
+    /* Abstract shapes in background */
+    .info-card::before {
+        content: '';
+        position: absolute;
+        top: -20px; right: -20px;
+        width: 100px; height: 100px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 50%;
+    }
+
+    /* Timeline Steps */
+    .timeline-step {
+        display: flex;
+        margin-bottom: 25px;
+        align-items: flex-start;
+    }
+    .step-icon {
+        width: 35px; height: 35px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        margin-right: 15px;
+        font-size: 0.9rem;
+        flex-shrink: 0;
+    }
+    .step-line {
+        border-left: 2px dashed rgba(255,255,255,0.2);
+        margin-left: 17px;
+        padding-left: 33px;
+        margin-top: -15px;
+        margin-bottom: 5px;
+    }
+</style>
+
+<div class="container py-5">
+    
+    <!-- Page Header -->
+    <div class="text-center mb-5" data-aos="fade-down">
+        <div class="complaint-header-icon">
+            <i class="fas fa-exclamation-circle"></i>
+        </div>
+        <h2 class="fw-bold display-5">Report an Issue</h2>
+        <p class="text-muted lead">Something broken? Let the management team know.</p>
+    </div>
+
+    <div class="row g-5">
+        
+        <!-- LEFT COLUMN: The Form -->
+        <div class="col-lg-8" data-aos="fade-right">
+            <div class="card form-card bg-white">
+                <div class="card-body p-4 p-md-5">
+                    
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <!-- Row 1: Title & Category -->
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-7">
+                                <label class="form-label fw-bold small text-uppercase text-muted">Issue Title</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-heading"></i></span>
+                                    {{ form.title }}
+                                </div>
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label fw-bold small text-uppercase text-muted">Category</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-tools"></i></span>
+                                    {{ form.category }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Row 2: Description -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small text-uppercase text-muted">Detailed Description</label>
+                            {{ form.description }}
+                            <div class="form-text text-muted"><i class="fas fa-info-circle me-1"></i> Be specific about location and severity.</div>
+                        </div>
+
+                        <!-- Row 3: Image Upload (Visual) -->
+                        <div class="mb-5">
+                            <label class="form-label fw-bold small text-uppercase text-muted">Evidence Photo</label>
+                            
+                            <div class="upload-zone" onclick="document.getElementById('id_image').click()">
+                                <!-- Hidden Icon & Text -->
+                                <div id="uploadPlaceholder">
+                                    <div class="mb-3">
+                                        <i class="fas fa-cloud-upload-alt fa-3x text-danger opacity-50"></i>
+                                    </div>
+                                    <h6 class="fw-bold text-dark">Click to Upload Photo</h6>
+                                    <p class="text-muted small mb-0">Drag and drop or click here (JPG, PNG)</p>
+                                </div>
+                                
+                                <!-- Preview Image -->
+                                <img id="imgPreview" class="preview-img" src="" alt="Issue Preview">
+                                
+                                <!-- Invisible Input (Django Form Field) -->
+                                <div style="opacity: 0; position: absolute; height: 0; width: 0;">
+                                    {{ form.image }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex justify-content-between align-items-center">
+                            
+                            <!-- BACK BUTTON FUNCTIONALITY -->
+                            <a href="{% url 'complaint_list' %}" class="btn btn-light rounded-pill px-4 fw-bold text-muted border">
+                                <i class="fas fa-arrow-left me-2"></i> Cancel & Back
+                            </a>
+
+                            <!-- SUBMIT BUTTON -->
+                            <button type="submit" class="btn btn-danger btn-lg rounded-pill fw-bold shadow-lg hover-scale px-5" style="background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%); border:none;">
+                                Submit Report <i class="fas fa-paper-plane ms-2"></i>
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Info Sidebar -->
+        <div class="col-lg-4" data-aos="fade-left">
+            
+            <!-- Process Card -->
+            <div class="info-card shadow-lg">
+                <h5 class="fw-bold mb-4 border-bottom pb-2 border-secondary text-uppercase small ls-1">Resolution Process</h5>
+                
+                <div class="timeline-step">
+                    <div class="step-icon text-warning"><i class="fas fa-file-invoice"></i></div>
+                    <div>
+                        <h6 class="fw-bold mb-0">1. Reported</h6>
+                        <small class="text-white-50">Complaint logged in system. Status: <strong>Pending</strong>.</small>
+                    </div>
+                </div>
+                <div class="step-line"></div>
+                
+                <div class="timeline-step">
+                    <div class="step-icon text-info"><i class="fas fa-user-hard-hat"></i></div>
+                    <div>
+                        <h6 class="fw-bold mb-0">2. Assigned</h6>
+                        <small class="text-white-50">Admin assigns a helper. Status: <strong>In Progress</strong>.</small>
+                    </div>
+                </div>
+                <div class="step-line"></div>
+
+                <div class="timeline-step">
+                    <div class="step-icon bg-success text-white border-0"><i class="fas fa-check"></i></div>
+                    <div>
+                        <h6 class="fw-bold mb-0">3. Resolved</h6>
+                        <small class="text-white-50">Issue fixed and verified. Status: <strong>Resolved</strong>.</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Emergency Card -->
+            <div class="card border-0 shadow-sm rounded-4 bg-light">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold text-dark mb-3 text-uppercase small"><i class="fas fa-phone-volume text-danger me-2"></i> Emergency Contacts</h6>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-3 d-flex justify-content-between align-items-center border-bottom pb-2">
+                            <span class="text-muted"><i class="fas fa-shield-alt me-2"></i>Security</span>
+                            <a href="tel:101" class="btn btn-sm btn-outline-dark rounded-pill fw-bold">Call 101</a>
+                        </li>
+                        <li class="mb-3 d-flex justify-content-between align-items-center border-bottom pb-2">
+                            <span class="text-muted"><i class="fas fa-fire-extinguisher me-2"></i>Fire</span>
+                            <a href="tel:102" class="btn btn-sm btn-outline-danger rounded-pill fw-bold">Call 102</a>
+                        </li>
+                        <li class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted"><i class="fas fa-user-tie me-2"></i>Manager</span>
+                            <a href="tel:999" class="btn btn-sm btn-outline-primary rounded-pill fw-bold">Call 999</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- JavaScript for Image Preview & Styling -->
+<script>
+    // 1. Add Bootstrap classes to Django fields
+    document.querySelectorAll('input, select, textarea').forEach(el => {
+        el.classList.add('form-control');
+        // Fix borders for inputs inside input-groups
+        if(el.parentNode.classList.contains('input-group')) {
+            el.style.borderTopLeftRadius = '0';
+            el.style.borderBottomLeftRadius = '0';
+        }
+    });
+
+    // 2. Image Preview Logic
+    const imgInput = document.getElementById('id_image');
+    const imgPreview = document.getElementById('imgPreview');
+    const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+
+    if (imgInput) {
+        imgInput.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imgPreview.src = e.target.result;
+                    imgPreview.style.display = 'block';
+                    uploadPlaceholder.style.display = 'none';
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+</script>
+
+{% endblock %}

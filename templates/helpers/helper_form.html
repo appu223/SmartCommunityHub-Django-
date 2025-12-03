@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    /* 1. Header Styling */
+    .page-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+    .header-icon {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #212529 0%, #495057 100%);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        margin: 0 auto 20px auto;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+    }
+
+    /* 2. Form Card */
+    .helper-card {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+
+    /* 3. Input Styling */
+    .form-label {
+        font-weight: 700;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #6c757d;
+    }
+    .input-group-text {
+        background-color: #f8f9fa;
+        border: 1px solid #ced4da;
+        border-right: none;
+        color: #495057;
+    }
+    .form-control, .form-select {
+        border-left: none;
+        padding: 12px;
+    }
+    .form-control:focus, .form-select:focus {
+        box-shadow: none;
+        border-color: #212529;
+    }
+    /* Focus state for the whole group */
+    .input-group:focus-within .input-group-text, 
+    .input-group:focus-within .form-control,
+    .input-group:focus-within .form-select {
+        border-color: #212529;
+    }
+
+    /* 4. Image Upload Area */
+    .upload-area {
+        border: 2px dashed #ced4da;
+        border-radius: 15px;
+        padding: 30px;
+        text-align: center;
+        background-color: #f8f9fa;
+        transition: all 0.3s;
+        cursor: pointer;
+        position: relative;
+    }
+    .upload-area:hover {
+        background-color: #e9ecef;
+        border-color: #212529;
+    }
+    .preview-img {
+        width: 100px;
+        height: 100px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 4px solid #fff;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        display: none; /* Hidden by default */
+        margin: 0 auto 15px auto;
+    }
+</style>
+
+<div class="container py-4">
+    
+    <!-- Page Header -->
+    <div class="page-header" data-aos="fade-down">
+        <div class="header-icon">
+            <i class="fas fa-user-plus"></i>
+        </div>
+        <h2 class="fw-bold">Register a Service Provider</h2>
+        <p class="text-muted">Add a trusted Electrician, Plumber, or Maid to the community directory.</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8" data-aos="fade-up">
+            <div class="card helper-card bg-white">
+                <div class="card-body p-5">
+                    
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="row g-4">
+                            <!-- Name Field -->
+                            <div class="col-md-6">
+                                <label class="form-label">Helper Name</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                    {{ form.name }} 
+                                    <!-- Django renders input here -->
+                                </div>
+                            </div>
+
+                            <!-- Profession Field -->
+                            <div class="col-md-6">
+                                <label class="form-label">Profession</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-briefcase"></i></span>
+                                    {{ form.profession }}
+                                </div>
+                            </div>
+
+                            <!-- Phone Field -->
+                            <div class="col-12">
+                                <label class="form-label">Phone Number</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-phone-alt"></i></span>
+                                    {{ form.phone }}
+                                </div>
+                                <div class="form-text">Enter a valid 10-digit mobile number.</div>
+                            </div>
+
+                            <!-- Image Upload Section -->
+                            <div class="col-12">
+                                <label class="form-label">Helper Photo</label>
+                                <div class="upload-area" onclick="document.getElementById('id_photo').click()">
+                                    <!-- Image Preview (Hidden initially) -->
+                                    <img id="helperPreview" class="preview-img" src="" alt="Preview">
+                                    
+                                    <!-- Icon and Text -->
+                                    <div id="uploadText">
+                                        <i class="fas fa-camera fa-2x text-muted mb-2"></i>
+                                        <h6 class="fw-bold text-dark">Upload Photo</h6>
+                                        <p class="text-muted small mb-0">Click to browse (JPG/PNG)</p>
+                                    </div>
+
+                                    <!-- Actual Input (Hidden visually but functional) -->
+                                    <div style="opacity: 0; position: absolute; top: 0; left: 0; height: 0; width: 0;">
+                                        {{ form.photo }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="mt-5">
+                            <button type="submit" class="btn btn-dark w-100 py-3 rounded-pill fw-bold shadow-lg hover-scale">
+                                <i class="fas fa-check-circle me-2"></i> Save to Directory
+                            </button>
+                            <div class="text-center mt-3">
+                                <a href="{% url 'helper_list' %}" class="text-decoration-none text-muted small">Cancel and go back</a>
+                            </div>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript for Image Preview -->
+<script>
+    // Ensure form fields have correct bootstrap classes
+    document.querySelectorAll('input[type="text"], select').forEach(el => {
+        el.classList.add('form-control');
+        el.style.borderLeft = 'none'; // fix border doubling
+    });
+
+    // Image Preview Logic
+    const photoInput = document.getElementById('id_photo');
+    const previewImg = document.getElementById('helperPreview');
+    const uploadText = document.getElementById('uploadText');
+
+    if (photoInput) {
+        photoInput.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImg.src = e.target.result;
+                    previewImg.style.display = 'block'; // Show image
+                    uploadText.style.display = 'none';  // Hide text icon
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+</script>
+
+{% endblock %}

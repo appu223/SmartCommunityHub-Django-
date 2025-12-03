@@ -1,0 +1,536 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- =============================================
+     1. CUSTOM CSS STYLES (Internal for Index)
+============================================= -->
+<style>
+    /* Global Soft Background */
+    body {
+        background-color: #fcfcfc;
+        overflow-x: hidden; /* Prevent horizontal scroll bar */
+    }
+
+    /* Floating Animation Keyframes */
+    @keyframes float {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-20px); }
+        100% { transform: translateY(0px); }
+    }
+    .floating-img {
+        animation: float 6s ease-in-out infinite;
+    }
+
+    /* Gradient Text */
+    .text-gradient {
+        background: -webkit-linear-gradient(45deg, #0d6efd, #6610f2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    /* Hero Section */
+    .hero-section {
+        padding: 100px 0;
+        background: linear-gradient(135deg, #ffffff 0%, #f3f4f6 100%);
+        border-bottom-left-radius: 50px;
+        border-bottom-right-radius: 50px;
+    }
+
+    /* Feature Cards Hover Effect */
+    .hover-card {
+        transition: all 0.3s ease;
+        border-left: 5px solid transparent;
+    }
+    .hover-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.1) !important;
+        border-left: 5px solid #0d6efd;
+    }
+
+    /* Image Styling */
+    .feature-img {
+        width: 100%;
+        height: 400px;
+        object-fit: cover;
+        border-radius: 20px;
+        transition: transform 0.5s ease;
+    }
+    .feature-img:hover {
+        transform: scale(1.03) rotate(1deg);
+    }
+
+    /* Icon Box Styling */
+    .icon-box {
+        width: 80px;
+        height: 80px;
+        background: rgba(13, 110, 253, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 20px;
+        font-size: 2rem;
+        color: #0d6efd;
+        transition: all 0.3s;
+    }
+    .service-card:hover .icon-box {
+        background: #0d6efd;
+        color: white;
+        transform: rotateY(360deg);
+    }
+
+    /* Timeline / How it Works */
+    .step-number {
+        font-size: 4rem;
+        font-weight: 800;
+        color: rgba(0,0,0,0.05);
+        position: absolute;
+        top: -20px;
+        left: 20px;
+        z-index: 0;
+    }
+    .step-content {
+        position: relative;
+        z-index: 1;
+    }
+    
+    /* Profile Card for Developer */
+    .dev-card {
+        background: linear-gradient(45deg, #212529, #343a40);
+        color: white;
+    }
+</style>
+
+<!-- =============================================
+     2. HERO SECTION
+     (Float Animation + Fade Up)
+============================================= -->
+<section class="hero-section mb-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <!-- Text Content -->
+            <div class="col-lg-6" data-aos="fade-right" data-aos-duration="1200">
+                <span class="badge bg-light text-primary border border-primary px-3 py-2 rounded-pill mb-3">
+                    🚀 Smart Community Hub v1.0
+                </span>
+                <h1 class="display-3 fw-bold mb-4">
+                    Simplify Your <br>
+                    <span class="text-gradient">Neighborhood Life</span>
+                </h1>
+                <p class="lead text-muted mb-4" style="line-height: 1.8;">
+                    Welcome to the future of society management. 
+                    <strong>SNCH</strong> brings residents, helpers, and management onto a single digital platform. 
+                    No more WhatsApp clutter. No more manual registers.
+                </p>
+                
+                <div class="d-flex gap-3">
+                    {% if not user.is_authenticated %}
+                        <a href="{% url 'login' %}" class="btn btn-primary btn-lg px-5 py-3 rounded-pill shadow-lg hover-scale">
+                            Login Now
+                        </a>
+                        <a href="#features" class="btn btn-outline-dark btn-lg px-5 py-3 rounded-pill">
+                            Explore Features
+                        </a>
+                    {% else %}
+                        <a href="{% url 'event_list' %}" class="btn btn-success btn-lg px-5 py-3 rounded-pill shadow">
+                            <i class="fas fa-calendar-alt me-2"></i> View Events
+                        </a>
+                    {% endif %}
+                </div>
+
+                <div class="mt-4 text-muted small">
+                    <i class="fas fa-check-circle text-success me-2"></i> 100% Secure
+                    <i class="fas fa-check-circle text-success me-2 ms-3"></i> Real-time Updates
+                    <i class="fas fa-check-circle text-success me-2 ms-3"></i> Mobile Friendly
+                </div>
+            </div>
+
+            <!-- Floating Hero Image -->
+            <div class="col-lg-6 text-center" data-aos="fade-left" data-aos-duration="1500">
+                <div class="position-relative">
+                    <!-- Background Decor Blob -->
+                    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="position-absolute top-0 start-0 translate-middle" style="width: 500px; z-index: -1; opacity: 0.1;">
+                        <path fill="#0d6efd" d="M44.7,-76.4C58.9,-69.2,71.8,-59.1,81.6,-46.6C91.4,-34.1,98.1,-19.2,95.8,-5.1C93.5,9,82.2,22.4,70.9,33.2C59.6,44.1,48.3,52.4,36.4,59.3C24.5,66.2,11.9,71.7,-1.4,74.1C-14.7,76.5,-29,75.9,-41.8,69.5C-54.6,63.1,-65.9,50.9,-73.8,37.2C-81.7,23.5,-86.2,8.3,-84.6,-6.3C-82.9,-20.9,-75.1,-34.9,-64.5,-45.5C-53.9,-56.1,-40.5,-63.3,-27.1,-71.1C-13.7,-78.9,0,-87.3,13.7,-85.5C27.4,-83.7,54.8,-71.7,44.7,-76.4Z" transform="translate(100 100)" />
+                    </svg>
+                    
+                    <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" 
+                         alt="Community Connect" 
+                         class="img-fluid floating-img rounded-4 shadow-lg border border-5 border-white">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =============================================
+     3. LIVE STATS COUNTER
+     (Zoom In Animation)
+============================================= -->
+<section class="container mb-5">
+    <div class="row g-4">
+        <!-- Event Stats -->
+        <div class="col-md-3" data-aos="zoom-in" data-aos-delay="100">
+            <div class="card p-4 border-0 shadow-sm bg-white hover-card text-center">
+                <div class="icon-box mx-auto bg-primary bg-opacity-10 text-primary">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <h2 class="display-5 fw-bold text-dark">{{ upcoming_events }}</h2>
+                <p class="text-muted text-uppercase small ls-1">Upcoming Events</p>
+            </div>
+        </div>
+
+        <!-- Complaint Stats -->
+        <div class="col-md-3" data-aos="zoom-in" data-aos-delay="200">
+            <div class="card p-4 border-0 shadow-sm bg-white hover-card text-center">
+                <div class="icon-box mx-auto bg-danger bg-opacity-10 text-danger">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h2 class="display-5 fw-bold text-dark">{{ active_complaints }}</h2>
+                <p class="text-muted text-uppercase small ls-1">Pending Issues</p>
+            </div>
+        </div>
+
+        <!-- Classifieds Stats -->
+        <div class="col-md-3" data-aos="zoom-in" data-aos-delay="300">
+            <div class="card p-4 border-0 shadow-sm bg-white hover-card text-center">
+                <div class="icon-box mx-auto bg-success bg-opacity-10 text-success">
+                    <i class="fas fa-shopping-bag"></i>
+                </div>
+                <h2 class="display-5 fw-bold text-dark">{{ new_classifieds }}</h2>
+                <p class="text-muted text-uppercase small ls-1">Marketplace Items</p>
+            </div>
+        </div>
+
+        <!-- Helpers Stats -->
+        <div class="col-md-3" data-aos="zoom-in" data-aos-delay="400">
+            <div class="card p-4 border-0 shadow-sm bg-white hover-card text-center">
+                <div class="icon-box mx-auto bg-warning bg-opacity-10 text-dark">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h2 class="display-5 fw-bold text-dark">{{ total_helpers }}</h2>
+                <p class="text-muted text-uppercase small ls-1">Verified Helpers</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =============================================
+     4. WHY CHOOSE SNCH?
+     (Grid Layout with Fade Up)
+============================================= -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <h6 class="text-primary fw-bold text-uppercase">Why Choose Us</h6>
+            <h2 class="fw-bold display-6">A Smarter Way to Live Together</h2>
+            <div class="bg-primary mx-auto mt-3" style="width: 60px; height: 4px; border-radius: 2px;"></div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+                <div class="service-card p-4 rounded-4 bg-light h-100 border-0 text-center">
+                    <div class="icon-box mx-auto"><i class="fas fa-shield-alt"></i></div>
+                    <h4>Secure & Private</h4>
+                    <p class="text-muted">Only verified residents can access the portal. Your data is safe with our advanced Django authentication.</p>
+                </div>
+            </div>
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+                <div class="service-card p-4 rounded-4 bg-light h-100 border-0 text-center">
+                    <div class="icon-box mx-auto"><i class="fas fa-bolt"></i></div>
+                    <h4>Lightning Fast</h4>
+                    <p class="text-muted">Built with highly optimized ORM queries. Experience zero lag when filtering events or finding helpers.</p>
+                </div>
+            </div>
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+                <div class="service-card p-4 rounded-4 bg-light h-100 border-0 text-center">
+                    <div class="icon-box mx-auto"><i class="fas fa-heart"></i></div>
+                    <h4>Community Focused</h4>
+                    <p class="text-muted">Designed to bring neighbors closer through events, shared marketplaces, and transparent communication.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =============================================
+     5. DETAILED FEATURES (ZIG-ZAG)
+     (Scroll based Slide-in)
+============================================= -->
+<div id="features" class="container py-5">
+    
+    <!-- Feature 1: Events -->
+    <div class="row align-items-center mb-5 py-4">
+        <div class="col-md-6 order-md-2 ps-md-5" data-aos="fade-left">
+            <div class="d-inline-block bg-primary text-white px-3 py-1 rounded-pill mb-3 small">Community</div>
+            <h2 class="fw-bold display-6 mb-3">Never Miss a Moment</h2>
+            <p class="text-muted fs-5 mb-4">
+                From Diwali parties to General Body Meetings. Get notified about every community gathering instantly.
+                See who is organizing and RSVP with a single click.
+            </p>
+            <ul class="list-unstyled mb-4">
+                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> Date-wise filtering</li>
+                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> Location details (Clubhouse/Pool)</li>
+                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> Organizer contact info</li>
+            </ul>
+            <a href="{% url 'event_list' %}" class="btn btn-outline-primary rounded-pill px-4">Browse Events</a>
+        </div>
+        <div class="col-md-6 order-md-1" data-aos="fade-right">
+            <img src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                 class="feature-img shadow-lg" alt="Events">
+        </div>
+    </div>
+
+    <!-- Feature 2: Complaints -->
+    <div class="row align-items-center mb-5 py-4">
+        <div class="col-md-6 pe-md-5" data-aos="fade-right">
+            <div class="d-inline-block bg-danger text-white px-3 py-1 rounded-pill mb-3 small">Maintenance</div>
+            <h2 class="fw-bold display-6 mb-3">Quick Issue Resolution</h2>
+            <p class="text-muted fs-5 mb-4">
+                Leaking tap? Broken lift? Raise a complaint directly from your phone. 
+                Upload a photo of the issue and track the status from "Pending" to "Resolved" in real-time.
+            </p>
+            <div class="d-flex gap-3 mb-4">
+                <div class="border p-3 rounded text-center" style="min-width: 100px;">
+                    <h4 class="fw-bold text-danger mb-0">1. Raise</h4>
+                    <small>Upload Photo</small>
+                </div>
+                <div class="border p-3 rounded text-center" style="min-width: 100px;">
+                    <h4 class="fw-bold text-warning mb-0">2. Track</h4>
+                    <small>Admin View</small>
+                </div>
+                <div class="border p-3 rounded text-center" style="min-width: 100px;">
+                    <h4 class="fw-bold text-success mb-0">3. Solve</h4>
+                    <small>Status Updated</small>
+                </div>
+            </div>
+            <a href="{% url 'complaint_list' %}" class="btn btn-danger rounded-pill px-4">Report Issue</a>
+        </div>
+        <div class="col-md-6" data-aos="fade-left">
+            <img src="https://images.unsplash.com/photo-1581244277943-fe4a9c777189?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                 class="feature-img shadow-lg" alt="Maintenance">
+        </div>
+    </div>
+
+    <!-- Feature 3: Classifieds -->
+    <div class="row align-items-center mb-5 py-4">
+        <div class="col-md-6 order-md-2 ps-md-5" data-aos="fade-left">
+            <div class="d-inline-block bg-success text-white px-3 py-1 rounded-pill mb-3 small">Marketplace</div>
+            <h2 class="fw-bold display-6 mb-3">Buy & Sell Locally</h2>
+            <p class="text-muted fs-5 mb-4">
+                Declutter your home by selling old furniture, electronics, or books to your trusted neighbors. 
+                Safe, quick, and easy transaction without strangers involved.
+            </p>
+            <p class="fst-italic border-start border-4 border-success ps-3 text-muted">
+                "I sold my old sofa in 2 hours to a neighbor in Block B!"
+            </p>
+            <a href="{% url 'classified_list' %}" class="btn btn-outline-success rounded-pill px-4">Visit Market</a>
+        </div>
+        <div class="col-md-6 order-md-1" data-aos="fade-right">
+            <img src="https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                 class="feature-img shadow-lg" alt="Shopping">
+        </div>
+    </div>
+
+    <!-- Feature 4: Helpers -->
+    <div class="row align-items-center mb-5 py-4">
+        <div class="col-md-6 pe-md-5" data-aos="fade-right">
+            <div class="d-inline-block bg-dark text-white px-3 py-1 rounded-pill mb-3 small">Directory</div>
+            <h2 class="fw-bold display-6 mb-3">Find Trusted Helpers</h2>
+            <p class="text-muted fs-5 mb-4">
+                Need a plumber or a maid ASAP? Search our verified directory of local helpers.
+                Filter by profession (Electrician, Carpenter, etc.) and call them directly.
+            </p>
+            <div class="bg-light p-3 rounded mb-4">
+                <strong><i class="fas fa-search me-2"></i> Try searching for:</strong> 
+                <span class="badge bg-white text-dark border ms-2">Plumber</span>
+                <span class="badge bg-white text-dark border ms-2">Driver</span>
+                <span class="badge bg-white text-dark border ms-2">Maid</span>
+            </div>
+            <a href="{% url 'helper_list' %}" class="btn btn-dark rounded-pill px-4">Find Helper</a>
+        </div>
+        <div class="col-md-6" data-aos="fade-left">
+            <img src="https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                 class="feature-img shadow-lg" alt="Helpers">
+        </div>
+    </div>
+</div>
+
+<!-- =============================================
+     6. HOW IT WORKS (Timeline)
+============================================= -->
+<section class="py-5 bg-light position-relative overflow-hidden">
+    <div class="container position-relative z-1">
+        <div class="text-center mb-5" data-aos="fade-down">
+            <h2 class="fw-bold">How It Works</h2>
+            <p class="text-muted">Get started in 3 simple steps</p>
+        </div>
+
+        <div class="row text-center">
+            <div class="col-md-4 mb-4" data-aos="flip-left" data-aos-delay="0">
+                <div class="bg-white p-4 rounded-4 shadow-sm h-100 position-relative">
+                    <div class="step-number">01</div>
+                    <div class="step-content">
+                        <img src="https://cdn-icons-png.flaticon.com/512/747/747376.png" width="80" class="mb-3" alt="Register">
+                        <h4>Register</h4>
+                        <p class="text-muted">Create your account with your Block & Flat details. Admin will approve your profile.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4" data-aos="flip-left" data-aos-delay="200">
+                <div class="bg-white p-4 rounded-4 shadow-sm h-100 position-relative">
+                    <div class="step-number">02</div>
+                    <div class="step-content">
+                        <img src="https://cdn-icons-png.flaticon.com/512/1161/1161388.png" width="80" class="mb-3" alt="Connect">
+                        <h4>Connect</h4>
+                        <p class="text-muted">Log in to view upcoming events, market items, and the helpers directory.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4" data-aos="flip-left" data-aos-delay="400">
+                <div class="bg-white p-4 rounded-4 shadow-sm h-100 position-relative">
+                    <div class="step-number">03</div>
+                    <div class="step-content">
+                        <img src="https://cdn-icons-png.flaticon.com/512/4127/4127281.png" width="80" class="mb-3" alt="Interact">
+                        <h4>Interact</h4>
+                        <p class="text-muted">Post classifieds, raise complaints, and RSVP to events securely.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =============================================
+     7. FAQ SECTION (Accordion)
+============================================= -->
+<section class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="text-center mb-5" data-aos="fade-up">
+                <h2 class="fw-bold">Frequently Asked Questions</h2>
+            </div>
+            
+            <div class="accordion" id="faqAccordion" data-aos="fade-up" data-aos-delay="200">
+                <!-- FAQ 1 -->
+                <div class="accordion-item border-0 shadow-sm mb-3 rounded overflow-hidden">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                            Is my personal data safe?
+                        </button>
+                    </h2>
+                    <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted">
+                            Yes! We use standard Django authentication and password hashing. Only approved residents can see community details.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ 2 -->
+                <div class="accordion-item border-0 shadow-sm mb-3 rounded overflow-hidden">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                            How do I contact a helper?
+                        </button>
+                    </h2>
+                    <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted">
+                            Simply go to the Helpers page, search for the profession, and click the "Call" button to dial their number directly.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ 3 -->
+                <div class="accordion-item border-0 shadow-sm mb-3 rounded overflow-hidden">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                            Can I delete my classified ad?
+                        </button>
+                    </h2>
+                    <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted">
+                            Yes, if you are the seller, you can mark the item as "Sold" or remove it from your dashboard.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =============================================
+     8. PORTFOLIO / DEVELOPER CARD
+     (Crucial for Project Presentation)
+============================================= -->
+<section class="py-5 bg-dark text-white">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8" data-aos="fade-right">
+                <h2 class="fw-bold">Designed & Developed by You</h2>
+                <p class="lead text-white-50">
+                    This Full-Stack project was built using <strong>Django, SQLite, HTML5, CSS3, and Bootstrap 5</strong>.
+                    It demonstrates heavy use of ORM, relational databases, and secure authentication.
+                </p>
+                <div class="d-flex gap-2 mt-4">
+                    <span class="badge bg-primary fs-6">Django</span>
+                    <span class="badge bg-warning text-dark fs-6">Python</span>
+                    <span class="badge bg-success fs-6">Bootstrap</span>
+                    <span class="badge bg-info text-dark fs-6">SQLite</span>
+                </div>
+            </div>
+            <div class="col-md-4 text-center mt-4 mt-md-0" data-aos="fade-left">
+                <div class="dev-card p-4 rounded-4 shadow-lg border border-secondary">
+                    <i class="fas fa-code fa-3x text-info mb-3"></i>
+                    <h4>Student Project</h4>
+                    <p class="text-white-50">MCA / BCA Final Year Portfolio</p>
+                    <a href="#" class="btn btn-outline-light btn-sm mt-2">View Code on GitHub</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =============================================
+     9. FOOTER
+============================================= -->
+<footer class="bg-black text-white py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <h4 class="fw-bold text-primary mb-3"><i class="fas fa-building me-2"></i>SNCH</h4>
+                <p class="text-secondary small">
+                    Smart Neighborhood Community Hub is a digital initiative to streamline society management processes.
+                </p>
+            </div>
+            <div class="col-md-2 mb-4">
+                <h6 class="fw-bold mb-3">Links</h6>
+                <ul class="list-unstyled text-secondary small">
+                    <li class="mb-2"><a href="#" class="text-decoration-none text-secondary">Home</a></li>
+                    <li class="mb-2"><a href="#" class="text-decoration-none text-secondary">Events</a></li>
+                    <li class="mb-2"><a href="#" class="text-decoration-none text-secondary">Complaints</a></li>
+                </ul>
+            </div>
+            <div class="col-md-2 mb-4">
+                <h6 class="fw-bold mb-3">Legal</h6>
+                <ul class="list-unstyled text-secondary small">
+                    <li class="mb-2"><a href="#" class="text-decoration-none text-secondary">Privacy</a></li>
+                    <li class="mb-2"><a href="#" class="text-decoration-none text-secondary">Terms</a></li>
+                </ul>
+            </div>
+            <div class="col-md-4 mb-4">
+                <h6 class="fw-bold mb-3">Newsletter</h6>
+                <p class="text-secondary small">Subscribe for updates.</p>
+                <div class="input-group">
+                    <input type="text" class="form-control bg-dark border-secondary text-white" placeholder="Email...">
+                    <button class="btn btn-primary">Go</button>
+                </div>
+            </div>
+        </div>
+        <hr class="border-secondary mt-4">
+        <div class="text-center text-secondary small">
+            &copy; 2025 Smart Community Hub. All Rights Reserved.
+        </div>
+    </div>
+</footer>
+
+{% endblock %}

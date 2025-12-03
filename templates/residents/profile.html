@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- Custom CSS for Profile Page -->
+<style>
+    /* 1. Profile Background Banner */
+    .profile-banner {
+        height: 150px;
+        background: linear-gradient(135deg, #0d6efd 0%, #0dcaf0 100%);
+        border-radius: 15px 15px 0 0;
+        position: relative;
+    }
+
+    /* 2. Profile Image Wrapper */
+    .profile-img-container {
+        width: 140px;
+        height: 140px;
+        position: relative;
+        margin-top: -70px; /* Pulls image up into banner */
+        margin-bottom: 10px;
+        border-radius: 50%;
+        border: 5px solid #fff;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+        background: #fff;
+        overflow: hidden;
+    }
+
+    .profile-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* 3. Cards Styling */
+    .settings-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.05);
+        overflow: hidden;
+    }
+
+    /* 4. Form Styling */
+    .form-label {
+        font-weight: 600;
+        color: #495057;
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+    }
+    .form-control {
+        border-radius: 8px;
+        padding: 10px 15px;
+        border: 1px solid #dee2e6;
+        background-color: #f8f9fa;
+        transition: all 0.3s;
+    }
+    .form-control:focus {
+        background-color: #fff;
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.1);
+    }
+    
+    /* Upload Button Styling */
+    input[type="file"]::file-selector-button {
+        background-color: #e9ecef;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 5px;
+        margin-right: 15px;
+        color: #495057;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+    input[type="file"]::file-selector-button:hover {
+        background-color: #0d6efd;
+        color: white;
+    }
+</style>
+
+<div class="container py-4">
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <div class="row g-4">
+            
+            <!-- LEFT COLUMN: Identity Card -->
+            <div class="col-lg-4">
+                <div class="card settings-card h-100">
+                    <!-- Color Banner -->
+                    <div class="profile-banner"></div>
+                    
+                    <div class="card-body text-center pt-0">
+                        <!-- Profile Image -->
+                        <div class="d-flex justify-content-center">
+                            <div class="profile-img-container">
+                                {% if user.profile.profile_pic %}
+                                    <img src="{{ user.profile.profile_pic.url }}" id="imgPreview" class="profile-img" alt="Profile">
+                                {% else %}
+                                    <div id="defaultAvatar" class="d-flex align-items-center justify-content-center bg-secondary text-white w-100 h-100" style="font-size: 3rem;">
+                                        {{ user.username|first|upper }}
+                                    </div>
+                                    <img src="" id="imgPreview" class="profile-img d-none" alt="Preview">
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- User Name & Status -->
+                        <h3 class="fw-bold text-dark mt-2">{{ user.username }}</h3>
+                        <p class="text-muted mb-3">{{ user.email }}</p>
+                        
+                        <div class="d-flex justify-content-center gap-2 mb-4">
+                            <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill border border-success">
+                                <i class="fas fa-check-circle me-1"></i> Verified Resident
+                            </span>
+                        </div>
+
+                        <div class="text-start px-3">
+                            <h6 class="text-uppercase text-muted small fw-bold ls-1 mb-3">Community Stats</h6>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span><i class="fas fa-building text-primary me-2"></i>Block</span>
+                                <span class="fw-bold">{{ user.profile.block_no|default:"-" }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span><i class="fas fa-door-open text-info me-2"></i>Flat</span>
+                                <span class="fw-bold">{{ user.profile.flat_no|default:"-" }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span><i class="fas fa-calendar-alt text-warning me-2"></i>Joined</span>
+                                <span class="fw-bold">{{ user.date_joined|date:"M Y" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: Edit Form -->
+            <div class="col-lg-8">
+                <div class="card settings-card bg-white p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h4 class="fw-bold text-primary mb-0">Profile Settings</h4>
+                        <button type="submit" class="btn btn-primary px-4 rounded-pill shadow-sm">
+                            <i class="fas fa-save me-2"></i> Save Changes
+                        </button>
+                    </div>
+
+                    <!-- Section 1: Account Info -->
+                    <h6 class="text-uppercase text-muted small fw-bold border-bottom pb-2 mb-3">
+                        <i class="fas fa-user-cog me-2"></i>Account Information
+                    </h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Username</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="fas fa-user text-muted"></i></span>
+                                {{ u_form.username }}
+                            </div>
+                            <small class="text-muted" style="font-size: 0.75rem;">Required. 150 characters or fewer.</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email Address</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="fas fa-envelope text-muted"></i></span>
+                                {{ u_form.email }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Residence Details -->
+                    <h6 class="text-uppercase text-muted small fw-bold border-bottom pb-2 mb-3 mt-4">
+                        <i class="fas fa-home me-2"></i>Residence Details
+                    </h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Block Number</label>
+                            {{ p_form.block_no }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Flat Number</label>
+                            {{ p_form.flat_no }}
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">Phone Number</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="fas fa-phone text-muted"></i></span>
+                                {{ p_form.phone }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Profile Picture -->
+                    <h6 class="text-uppercase text-muted small fw-bold border-bottom pb-2 mb-3 mt-4">
+                        <i class="fas fa-camera me-2"></i>Profile Picture
+                    </h6>
+                    <div class="row align-items-center">
+                        <div class="col-md-12">
+                            <div class="p-3 bg-light border border-dashed rounded text-start">
+                                {{ p_form.profile_pic }}
+                                <div class="form-text mt-2">Recommended size: 500x500px. Formats: JPG, PNG.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- JavaScript to Preview Image instantly -->
+<script>
+    // Get the file input from the Django form (usually id_profile_pic)
+    const imgInput = document.getElementById('id_profile_pic');
+    const imgPreview = document.getElementById('imgPreview');
+    const defaultAvatar = document.getElementById('defaultAvatar');
+
+    if (imgInput) {
+        imgInput.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imgPreview.src = e.target.result;
+                    imgPreview.classList.remove('d-none');
+                    if(defaultAvatar) defaultAvatar.classList.add('d-none');
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+    
+    // Auto-add styling classes to Django rendered fields if not already there
+    document.querySelectorAll('input').forEach(input => {
+        if (!input.classList.contains('form-control') && input.type !== 'checkbox' && input.type !== 'file') {
+            input.classList.add('form-control');
+        }
+        if (input.type === 'file') {
+            input.classList.add('form-control');
+        }
+    });
+</script>
+
+{% endblock %}

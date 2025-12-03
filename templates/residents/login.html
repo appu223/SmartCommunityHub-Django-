@@ -1,0 +1,223 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- Custom CSS for Login Page -->
+<style>
+    /* 1. Immersive Background */
+    .login-section {
+        min-height: 100vh;
+        /* High-quality modern building/night view */
+        background: url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') no-repeat center center/cover;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        padding: 80px 20px;
+    }
+    
+    /* Dark Overlay for readability */
+    .login-section::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.8) 0%, rgba(15, 23, 42, 0.6) 100%);
+        z-index: 1;
+    }
+
+    /* 2. Glass Card Design */
+    .login-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 24px;
+        padding: 50px 40px;
+        width: 100%;
+        max-width: 450px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        position: relative;
+        z-index: 2;
+        color: white;
+    }
+
+    /* 3. Input Fields Styling */
+    .form-floating > .form-control {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+        border-radius: 12px;
+    }
+    
+    .form-floating > .form-control:focus {
+        background: rgba(255, 255, 255, 0.2);
+        box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.5);
+        color: white;
+    }
+
+    /* Label Styling */
+    .form-floating > label {
+        color: rgba(255, 255, 255, 0.7);
+    }
+    .form-floating > .form-control:focus ~ label,
+    .form-floating > .form-control:not(:placeholder-shown) ~ label {
+        color: rgba(58, 158, 189, 0.9);
+        transform: scale(0.85) translateY(-0.5rem) translateX(0.15rem);
+    }
+
+    /* Remove autocomplete background color in Chrome */
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover, 
+    input:-webkit-autofill:focus, 
+    input:-webkit-autofill:active {
+        -webkit-text-fill-color: white !important;
+        -webkit-box-shadow: 0 0 0 30px #2d3748 inset !important;
+        transition: background-color 5000s ease-in-out 0s;
+    }
+
+    /* 4. Button Styling */
+    .btn-login {
+        background: linear-gradient(135deg, #0d6efd 0%, #0099ff 100%);
+        border: none;
+        color: white;
+        padding: 14px;
+        border-radius: 50px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-login:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(13, 110, 253, 0.4);
+        color: white;
+    }
+
+    /* 5. Animations */
+    .fade-up {
+        animation: fadeUp 0.8s ease-out forwards;
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    
+    @keyframes fadeUp {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Decorative Circle */
+    .deco-circle {
+        position: absolute;
+        width: 150px;
+        height: 150px;
+        background: linear-gradient(135deg, #0d6efd, #00ff88);
+        border-radius: 50%;
+        filter: blur(40px);
+        z-index: 1;
+        top: -60px;
+        left: 50%;
+        transform: translateX(-50%);
+        opacity: 0.6;
+    }
+
+    /* Password Toggle */
+    .password-wrapper {
+        position: relative;
+    }
+    .toggle-password {
+        position: absolute;
+        top: 50%;
+        right: 15px;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: rgba(255, 255, 255, 0.6);
+        z-index: 10;
+    }
+    .toggle-password:hover {
+        color: white;
+    }
+
+    /* Links */
+    .link-light-opacity {
+        color: rgba(255, 255, 255, 0.7);
+        text-decoration: none;
+        transition: color 0.3s;
+    }
+    .link-light-opacity:hover {
+        color: white;
+        text-decoration: underline;
+    }
+</style>
+
+<div class="login-section">
+    <!-- Login Card -->
+    <div class="login-card fade-up">
+        <!-- Floating Glow Effect behind card -->
+        <div class="deco-circle"></div>
+
+        <div class="text-center mb-5 position-relative z-3">
+            <div class="bg-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3 shadow" style="width: 70px; height: 70px;">
+                <i class="fas fa-user-circle fa-2x text-primary"></i>
+            </div>
+            <h2 class="fw-bold">Welcome Back</h2>
+            <p class="text-white-50 small">Enter your credentials to access the hub.</p>
+        </div>
+
+        <form method="POST" class="position-relative z-3">
+            {% csrf_token %}
+            
+            <!-- Username Input -->
+            <div class="form-floating mb-4">
+                <input type="text" name="username" class="form-control" id="floatingInput" placeholder="Username" required>
+                <label for="floatingInput"><i class="fas fa-user me-2"></i>Username</label>
+            </div>
+
+            <!-- Password Input -->
+            <div class="form-floating mb-4 password-wrapper">
+                <input type="password" name="password" class="form-control" id="floatingPassword" placeholder="Password" required>
+                <label for="floatingPassword"><i class="fas fa-lock me-2"></i>Password</label>
+                <i class="fas fa-eye toggle-password" onclick="toggleLoginPassword(this)"></i>
+            </div>
+
+            <!-- Action Links -->
+            <div class="d-flex justify-content-between align-items-center mb-4 text-white small">
+                <div class="form-check">
+                    <input class="form-check-input bg-transparent border-secondary" type="checkbox" id="rememberMe">
+                    <label class="form-check-label text-white-50" for="rememberMe">Remember me</label>
+                </div>
+                <a href="#" class="link-light-opacity">Forgot Password?</a>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="btn btn-login w-100 mb-4 shadow-lg">
+                SIGN IN <i class="fas fa-arrow-right ms-2"></i>
+            </button>
+
+            <!-- Register Link -->
+            <div class="text-center">
+                <p class="text-white-50 small mb-0">Don't have an account?</p>
+                <a href="{% url 'register' %}" class="fw-bold text-white text-decoration-none">Create New Account</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Simple Script for Password Toggle -->
+<script>
+    function toggleLoginPassword(icon) {
+        const input = document.getElementById('floatingPassword');
+        if (input.type === "password") {
+            input.type = "text";
+            icon.classList.remove("fa-eye");
+            icon.classList.add("fa-eye-slash");
+        } else {
+            input.type = "password";
+            icon.classList.remove("fa-eye-slash");
+            icon.classList.add("fa-eye");
+        }
+    }
+</script>
+
+{% endblock %}

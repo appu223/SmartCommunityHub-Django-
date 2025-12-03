@@ -1,0 +1,348 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- GSAP for Smooth, Elegant Motion -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+<style>
+    /* =========================================
+       1. GLOBAL & TYPOGRAPHY
+       ========================================= */
+    body {
+        background-color: #f9fafb;
+        color: #111827;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    /* =========================================
+       2. STATS CARDS
+       ========================================= */
+    .stat-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 24px;
+        transition: all 0.3s ease;
+    }
+    .stat-card:hover {
+        border-color: #d1d5db;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+    .stat-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 8px;
+    }
+    .stat-value {
+        font-size: 2.25rem;
+        font-weight: 800;
+        color: #111827;
+        line-height: 1;
+    }
+
+    /* =========================================
+       3. FILTER TABS
+       ========================================= */
+    .filter-container {
+        display: inline-flex;
+        background: #f3f4f6;
+        padding: 4px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+    }
+    .filter-btn {
+        border: none;
+        background: transparent;
+        color: #6b7280;
+        padding: 8px 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+    .filter-btn.active {
+        background: #ffffff;
+        color: #111827;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+    /* =========================================
+       4. COMPLAINT CARD (Updated with User Info)
+       ========================================= */
+    .clean-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
+        padding: 24px;
+        height: 100%;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+    }
+    
+    .clean-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        border-color: #d1d5db;
+    }
+
+    .clean-thumb {
+        width: 64px;
+        height: 64px;
+        border-radius: 12px;
+        object-fit: cover;
+        background-color: #f3f4f6;
+    }
+
+    /* User Avatar Styling */
+    .reporter-avatar {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+    .reporter-initials {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background-color: #e5e7eb;
+        color: #4b5563;
+        font-size: 0.75rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Status Badges */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 12px;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+    .status-Pending { background-color: #fef2f2; color: #991b1b; }
+    .status-In-Progress { background-color: #fffbeb; color: #92400e; }
+    .status-Resolved { background-color: #ecfdf5; color: #065f46; }
+
+    .meta-text {
+        color: #9ca3af;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    /* =========================================
+       5. BUTTONS
+       ========================================= */
+    .btn-create {
+        background-color: #111827;
+        color: white;
+        border-radius: 50px;
+        padding: 12px 30px;
+        font-weight: 600;
+        transition: all 0.2s;
+        border: none;
+    }
+    .btn-create:hover {
+        background-color: #374151;
+        color: white;
+        transform: translateY(-1px);
+    }
+</style>
+
+<div class="container py-5">
+    
+    <!-- HEADER SECTION -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-5 fade-in-element">
+        <div>
+            <h1 class="fw-bold display-5 mb-1" style="letter-spacing: -1px;">Complaints</h1>
+            <p class="text-secondary mb-0">Overview of community issues</p>
+        </div>
+        <div class="mt-4 mt-md-0">
+            <a href="{% url 'complaint_create' %}" class="btn btn-create shadow-sm">
+                <i class="fas fa-plus me-2"></i> New Report
+            </a>
+        </div>
+    </div>
+
+    <!-- STATS ROW -->
+    <div class="row g-4 mb-5 fade-in-element">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-label">Total Issues</div>
+                        <div class="stat-value">{{ complaints.count }}</div>
+                    </div>
+                    <div class="bg-light rounded-circle p-3 text-secondary">
+                        <i class="fas fa-folder fa-lg"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-label">Pending Action</div>
+                        <div class="stat-value text-danger">Active</div>
+                    </div>
+                    <div class="bg-danger bg-opacity-10 rounded-circle p-3 text-danger">
+                        <i class="fas fa-clock fa-lg"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-label">Resolved</div>
+                        <div class="stat-value text-success">Done</div>
+                    </div>
+                    <div class="bg-success bg-opacity-10 rounded-circle p-3 text-success">
+                        <i class="fas fa-check-circle fa-lg"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="d-flex justify-content-center justify-content-md-start mb-4 fade-in-element">
+        <div class="filter-container">
+            <button class="filter-btn active" onclick="filterClean('all')">All Reports</button>
+            <button class="filter-btn" onclick="filterClean('Pending')">Pending</button>
+            <button class="filter-btn" onclick="filterClean('In-Progress')">In Progress</button>
+            <button class="filter-btn" onclick="filterClean('Resolved')">Resolved</button>
+        </div>
+    </div>
+
+    <!-- GRID -->
+    <div class="row g-4" id="cleanGrid">
+        {% for complaint in complaints %}
+        <div class="col-lg-6 complaint-item fade-in-element" data-status="{{ complaint.status|slugify }}">
+            <div class="clean-card">
+                <div class="d-flex">
+                    <!-- Issue Thumbnail -->
+                    <div class="me-4 flex-shrink-0">
+                        {% if complaint.image %}
+                            <img src="{{ complaint.image.url }}" class="clean-thumb">
+                        {% else %}
+                            <div class="clean-thumb d-flex align-items-center justify-content-center text-secondary">
+                                <i class="fas fa-image fa-lg opacity-25"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Content -->
+                    <div class="flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="fw-bold mb-0 text-dark">{{ complaint.title }}</h5>
+                            
+                            <!-- Status Badge -->
+                            <span class="status-badge status-{{ complaint.status|slugify }}">
+                                {{ complaint.status }}
+                            </span>
+                        </div>
+
+                        <!-- ✅ NEW: REPORTED BY SECTION -->
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="me-2">
+                                {% if complaint.user.profile.profile_pic %}
+                                    <img src="{{ complaint.user.profile.profile_pic.url }}" class="reporter-avatar">
+                                {% else %}
+                                    <div class="reporter-initials">
+                                        {{ complaint.user.username|first|upper }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="small text-secondary">
+                                <span class="text-dark fw-bold">{{ complaint.user.username }}</span>
+                                {% if complaint.user.profile.block_no %}
+                                    <span class="mx-1 text-muted">&bull;</span> {{ complaint.user.profile.block_no }}-{{ complaint.user.profile.flat_no }}
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <p class="text-secondary small mb-3">
+                            {{ complaint.description|truncatewords:18 }}
+                        </p>
+
+                        <div class="d-flex align-items-center justify-content-between pt-3 border-top border-light">
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="meta-text">
+                                    <i class="fas fa-tag me-1"></i> {{ complaint.category }}
+                                </span>
+                                <span class="meta-text">
+                                    <i class="far fa-calendar me-1"></i> {{ complaint.created_at|date:"M d" }}
+                                </span>
+                            </div>
+                            
+                            {% if complaint.status == 'Resolved' %}
+                                <i class="fas fa-check-circle text-success fs-5"></i>
+                            {% else %}
+                                <i class="fas fa-arrow-right text-muted opacity-50"></i>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <div class="p-5 bg-white rounded-4 border border-dashed">
+                <i class="fas fa-clipboard-check fa-3x text-secondary mb-3 opacity-25"></i>
+                <h4 class="text-dark fw-bold">No Complaints Found</h4>
+                <p class="text-secondary">Everything is running smoothly.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<!-- Javascript Logic -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        gsap.from(".fade-in-element", {
+            duration: 0.8,
+            y: 20,
+            opacity: 0,
+            stagger: 0.1,
+            ease: "power2.out"
+        });
+    });
+
+    function filterClean(status) {
+        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+
+        const items = document.querySelectorAll('.complaint-item');
+        
+        items.forEach(item => {
+            const itemStatus = item.getAttribute('data-status').toLowerCase();
+            const filter = status.toLowerCase();
+
+            if (filter === 'all' || itemStatus.includes(filter)) {
+                item.style.display = 'block';
+                gsap.to(item, { duration: 0.3, opacity: 1, y: 0, ease: "power2.out" });
+            } else {
+                gsap.to(item, { 
+                    duration: 0.2, 
+                    opacity: 0, 
+                    y: 10, 
+                    onComplete: () => { item.style.display = 'none'; } 
+                });
+            }
+        });
+    }
+</script>
+
+{% endblock %}
